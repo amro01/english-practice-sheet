@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英语练习纸 (高保真 v1.2)</title>
+    <style>
+        :root {
+            --line-blue: #4682B4;
+            --line-red: #FF0000; 
+            --bg-color: #525659;
+            /* 描红颜色：浅灰 #ccc，如果想要全黑改成 #000 */
+            --trace-color: #d3d3d3; 
+        }
+        
+        body {
+            margin: 0;
+            background-color: var(--bg-color);
+            /* 强制使用系统最清晰的字体渲染策略 */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility; 
+            display: flex;
+            flex-direction: row;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        textarea {
+            flex: 1;
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            resize: none;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--line-blue);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .preview-area {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- A4 纸张设置 (压缩边距以容纳7个词) --- */
+        .sheet {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            /* 上下边距从 25mm 减小到 15mm，为7个单词腾空间 */
+            padding: 15mm 15mm; 
+            box-sizing: border-box;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            border-bottom: 1px solid #000;
+            padding-bottom: 2mm;
+            margin-bottom: 5mm; /* 减小页眉下方的空隙 */
+            font-family: "Times New Roman", serif;
+            font-size: 10pt;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* --- 单词块 (压缩间距) --- */
+        .word-block {
+            /* 减小单词块之间的距离 */
+            margin-bottom: 3mm; 
+            break-inside: avoid;
+        }
+
+        .chinese-trans {
+            font-size: 10pt;
+            color: #000; /* 纯黑，增加对比度 */
+            margin-bottom: 1px;
+            padding-left: 2mm;
+            font-family: "Microsoft YaHei", sans-serif;
+            font-weight: normal;
+        }
+
+        .four-lines-container {
+            position: relative;
+            width: 100%;
+            height: 12mm;
+        }
+
+        /* --- 提升画质的关键：使用 shape-rendering --- */
+        .svg-bg {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            /* 让线条边缘更锐利，不模糊 */
+            shape-rendering: geometricPrecision; 
+        }
+
+        .english-text {
+            position: absolute;
+            width: 100%;
+            font-family: "hengshui", "Comic Sans MS", cursive;
+            z-index: 2;
+            
+            /* --- 这里应用了你调整满意的参数 --- */
+            left: 5mm;
+            font-size: 18pt;
+            top: 1.8mm; 
+            
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+        
+        /* 第二行单词的样式 */
+        .trace-mode {
+            color: var(--trace-color); /* 浅灰色描红 */
+            /* 如果你想让第二行也是纯黑，把上面这行注释掉，换成下面这行： */
+            /* color: black; */
+        }
+
+        .footer {
+            margin-top: auto; /* 自动推到底部 */
+            text-align: center;
+            font-size: 9pt;
+            color: #666;
+            padding-top: 5mm;
+        }
+
+        @media print {
+            body { background: none; display: block; height: auto; }
+            .sidebar { display: none; }
+            .preview-area { padding: 0; display: block; }
+            .sheet {
+                box-shadow: none;
+                margin: 0;
+                width: 100%;
+                height: auto; 
+                page-break-after: always;
+                padding: 15mm; /* 打印时保持紧凑边距 */
+            }
+            .sheet:last-child { page-break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h1>高保真练习纸 v1.2</h1>
+        <textarea id="inputWords" oninput="render()">fat 胖的，胖子
+man 男人，人
+short 矮的
+tall 高的
+look at 看着
+small 小的
+thin 瘦的/薄的
+big 大的
+happy 快乐的
+sad 悲伤的
+angry 生气的
+excited 兴奋的
+calm 平静的
+surprised 惊讶的</textarea>
+        <button onclick="window.print()">打印 / 生成 PDF</button>
+    </div>
+
+    <div class="preview-area" id="sheetContainer"></div>
+
+    <script>
+        window.onload = render;
+
+        function render() {
+            const rawInput = document.getElementById('inputWords').value;
+            const container = document.getElementById('sheetContainer');
+            container.innerHTML = '';
+
+            const words = [];
+            rawInput.split('\n').forEach(line => {
+                let parsed = parseLine(line);
+                if (parsed && parsed.en) words.push(parsed);
+            });
+
+            const ITEMS_PER_PAGE = 7; 
+            const totalPages = Math.ceil(words.length / ITEMS_PER_PAGE);
+            const dateStr = new Date().toLocaleDateString();
+
+            for (let i = 0; i < totalPages; i++) {
+                const pageWords = words.slice(i * ITEMS_PER_PAGE, (i + 1) * ITEMS_PER_PAGE);
+                container.appendChild(createPage(pageWords, i + 1, totalPages, dateStr));
+            }
+        }
+
+        function createPage(pageWords, pageNum, totalPages, dateStr) {
+            const sheet = document.createElement('div');
+            sheet.className = 'sheet';
+
+            // 使用 point (pt) 作为单位，这在打印时比 px 更精确
+            // stroke-width="0.5" 约等于 0.17mm，非常细
+            const svgLines = `
+                <svg class="svg-bg" viewBox="0 0 100 12" preserveAspectRatio="none">
+                    <line x1="0" y1="1.5" x2="100" y2="1.5" stroke="#4682B4" stroke-width="0.1" stroke-dasharray="0.8, 0.8" />
+                    <line x1="0" y1="4.5" x2="100" y2="4.5" stroke="#4682B4" stroke-width="0.1" stroke-dasharray="0.8, 0.8" />
+                    <line x1="0" y1="7.5" x2="100" y2="7.5" stroke="#FF0000" stroke-width="0.1" stroke-dasharray="0.8, 0.8" />
+                    <line x1="0" y1="10.5" x2="100" y2="10.5" stroke="#4682B4" stroke-width="0.1" stroke-dasharray="0.8, 0.8" />
+                </svg>
+            `;
+
+            sheet.innerHTML = `
+                <div class="header">
+                    <span>Date: ${dateStr}</span>
+                    <span>Score: ________</span>
+                </div>
+            `;
+
+            pageWords.forEach(word => {
+                const block = document.createElement('div');
+                block.className = 'word-block';
+                block.innerHTML = `
+                    <div class="chinese-trans">${word.cn}</div>
+                    
+                    <!-- 第一行：黑色范例 -->
+                    <div class="four-lines-container">
+                        ${svgLines}
+                        <div class="english-text">${word.en}</div>
+                    </div>
+                    
+                    <div style="height:2mm;"></div> <!-- 上下行微小间距 -->
+                    
+                    <!-- 第二行：浅灰描红 (如果想要黑色，去CSS里改 .trace-mode) -->
+                    <div class="four-lines-container">
+                        ${svgLines}
+                        <div class="english-text trace-mode">${word.en}</div>
+                    </div>
+                `;
+                sheet.appendChild(block);
+            });
+
+            sheet.innerHTML += `<div class="footer">${pageNum} / ${totalPages}</div>`;
+            return sheet;
+        }
+
+        function parseLine(line) {
+            line = line.trim();
+            if (!line) return null;
+            let en = "", cn = "";
+            if (line.includes(':') || line.includes('：')) {
+                let parts = line.split(/[:：]/);
+                en = parts[0].trim(); cn = parts.slice(1).join(':').trim(); 
+            } else if (/[\u4e00-\u9fa5]/.test(line)) {
+                const firstChineseIndex = line.search(/[\u4e00-\u9fa5]/);
+                if (firstChineseIndex > 0) {
+                    en = line.substring(0, firstChineseIndex).trim();
+                    cn = line.substring(firstChineseIndex).trim();
+                } else { en = ""; cn = line; }
+            } else {
+                let match = line.match(/^(\S+)\s+(.*)$/);
+                if (match) { en = match[1].trim(); cn = match[2].trim(); } 
+                else { en = line; cn = ""; }
+            }
+            return { en, cn };
+        }
+    </script>
+</body>
+</html>

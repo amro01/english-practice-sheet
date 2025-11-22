@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英文四线格练习纸生成器</title>
+    <style>
+        :root {
+            --primary-color: #4682B4;
+            --secondary-color: #28a745;
+            --bg-color: #f4f4f9;
+            --text-color: #333;
+            --card-bg: white;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+        
+        .card .badge {
+            display: inline-block;
+            background: var(--secondary-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+        
+        .features {
+            margin: 20px 0;
+        }
+        
+        .features ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        
+        .features li {
+            margin-bottom: 8px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.3s ease;
+            margin-top: 15px;
+        }
+        
+        .btn:hover {
+            background: #36648b;
+        }
+        
+        .comparison {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .comparison h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+        
+        .comparison img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            border-top: 1px solid #ddd;
+            margin-top: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .cards {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 英文四线格练习纸生成器</h1>
+            <p class="subtitle">专业的英文书写练习工具，支持两种生成方式</p>
+        </header>
+        
+        <div class="cards">
+            <div class="card">
+                <h2>🌐 网页版 <span class="badge">推荐</span></h2>
+                <p>即开即用，无需安装任何软件，直接在浏览器中生成练习纸。</p>
+                <div class="features">
+                    <h3>特点：</h3>
+                    <ul>
+                        <li>✅ 无需安装，打开即用</li>
+                        <li>✅ 支持实时预览</li>
+                        <li>✅ 一键打印或导出PDF</li>
+                        <li>✅ 智能识别中英文分隔</li>
+                        <li>✅ 自动适配A4纸张</li>
+                    </ul>
+                </div>
+                <a href="Words_web.html" class="btn">立即使用网页版</a>
+            </div>
+            
+            <div class="card">
+                <h2>🚀 LaTeX版 <span class="badge">专业</span></h2>
+                <p>生成LaTeX源码，编译后获得印刷级质量的练习纸。</p>
+                <div class="features">
+                    <h3>特点：</h3>
+                    <ul>
+                        <li>⭐ 矢量级锐利线条</li>
+                        <li>⭐ 完美的字距调整</li>
+                        <li>⭐ 专业的排版质量</li>
+                        <li>⭐ 支持自定义字体</li>
+                        <li>⭐ 适合批量生成</li>
+                    </ul>
+                </div>
+                <a href="Words_latex.html" class="btn">使用LaTeX版</a>
+            </div>
+        </div>
+        
+        <div class="comparison">
+            <h2>效果对比</h2>
+            <p>左侧为网页版效果，右侧为LaTeX版效果</p>
+            <img src="../assets/demo.png" alt="网页版 vs LaTeX版效果对比" />
+        </div>
+        
+        <footer>
+            <p>© 2024 English Practice Sheet Generator | 
+            <a href="https://github.com/你的用户名/仓库名" target="_blank">GitHub</a> | 
+            <a href="../README.md" target="_blank">使用说明</a></p>
+        </footer>
+    </div>
+</body>
+</html>

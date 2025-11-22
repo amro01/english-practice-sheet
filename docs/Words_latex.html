@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英文四线格练习纸生成器 (智能版)</title>
+    <style>
+        :root {
+            --primary-color: #4682B4;
+            --bg-color: #f4f4f9;
+            --success-color: #28a745;
+        }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge {
+            font-size: 0.8rem;
+            background: var(--success-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: normal;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+        .panel {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        textarea {
+            width: 100%;
+            flex: 1;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: monospace;
+            resize: none;
+            box-sizing: border-box;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        textarea:focus {
+            outline: 2px solid var(--primary-color);
+            border-color: transparent;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        button:hover {
+            background-color: #36648b;
+        }
+        button.secondary {
+            background-color: #6c757d;
+        }
+        button.secondary:hover {
+            background-color: #5a6268;
+        }
+        .helper-text {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        .status-bar {
+            font-size: 0.85rem;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+            body {
+                height: auto;
+            }
+            textarea {
+                min-height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>英文四线格生成器 <span class="badge">Smart Mode</span></h1>
+
+    <div class="container">
+        <!-- 左侧：输入区 -->
+        <div class="panel">
+            <div class="input-group">
+                <label for="fontConfig">字体设置 (LaTeX代码):</label>
+                <input type="text" id="fontConfig" value="\setmainfont{hengshui}[Path=C:/Users/tmp/Downloads/Fonts/, Extension={.ttf}]">
+                <div class="helper-text">提示：路径需根据电脑实际情况修改。</div>
+            </div>
+            
+            <div class="panel-header">
+                <div>
+                    <label style="display:inline;">单词列表</label>
+                    <span class="status-bar" id="countLabel">共 0 个单词</span>
+                </div>
+                <button onclick="generateTex()">生成预览</button>
+            </div>
+            
+            <!-- 这里的 placeholder 展示了不需要冒号的用法 -->
+            <textarea id="inputWords" oninput="updateCount()" placeholder="智能分隔模式已开启！
+你可以直接使用空格，无需切换输入法打冒号。
+
+fat 胖的
+man 男人
+look at 看着 (词组也没问题)
+nice:好的 (原来的冒号写法也兼容)
+big      大的 (多个空格也可以)">fat 胖的，胖子
+man 男人，人
+short 矮的
+tall 高的
+small 小的
+look at 看着
+thin 瘦的/薄的
+big 大的
+happy 快乐的
+sad 悲伤的
+angry 生气的
+excited 兴奋的
+calm 平静的
+surprised 惊讶的
+wonderful 美妙的
+terrible 可怕的
+beautiful 美丽的
+ugly 丑陋的
+smart 聪明的
+dumb 愚蠢的
+kind 善良的
+cruel 残忍的
+clever 机灵的
+stupid 笨的
+nice 好的
+mean 坏的
+great 伟大的
+horrible 可怕的
+amazing 惊人的
+awful 糟糕的</textarea>
+        </div>
+
+        <!-- 右侧：输出区 -->
+        <div class="panel">
+            <div class="panel-header">
+                <label>LaTeX 代码</label>
+                <button class="secondary" onclick="downloadFile()">下载 .tex 文件</button>
+            </div>
+            <textarea id="outputTex" readonly></textarea>
+        </div>
+    </div>
+
+    <script>
+        // 实时更新单词数量显示
+        function updateCount() {
+            const rawInput = document.getElementById('inputWords').value;
+            const count = rawInput.split('\n').filter(line => line.trim() !== '').length;
+            document.getElementById('countLabel').textContent = `共 ${count} 个单词`;
+        }
+
+        function parseLine(line) {
+            line = line.trim();
+            if (!line) return null;
+
+            let en = "";
+            let cn = "";
+
+            // 策略1：如果有冒号（中文或英文），优先按冒号分割
+            if (line.includes(':') || line.includes('：')) {
+                let parts = line.split(/[:：]/);
+                en = parts[0].trim();
+                cn = parts.slice(1).join(':').trim(); 
+            } 
+            // 策略2：智能中文边界检测 (Smart Split)
+            // 原理：找到这一行中第一个汉字的位置，从那里切开
+            else if (/[\u4e00-\u9fa5]/.test(line)) {
+                // 找到第一个汉字的索引
+                const firstChineseIndex = line.search(/[\u4e00-\u9fa5]/);
+                if (firstChineseIndex > 0) {
+                    en = line.substring(0, firstChineseIndex).trim();
+                    cn = line.substring(firstChineseIndex).trim();
+                } else {
+                    // 极其罕见情况：整行都是中文，或者中文开头
+                    // 此时假设没有英文
+                    en = ""; 
+                    cn = line;
+                }
+            }
+            // 策略3：如果完全没有中文（比如 "CD Compact Disc"），则按第一个空白字符分割
+            else {
+                // 匹配第一个空白字符（空格或Tab）进行分割
+                let match = line.match(/^(\S+)\s+(.*)$/);
+                if (match) {
+                    en = match[1].trim();
+                    cn = match[2].trim();
+                } else {
+                    // 只有一部分，默认为英文
+                    en = line;
+                    cn = "";
+                }
+            }
+
+            return { en, cn };
+        }
+
+        function generateTex() {
+            const rawInput = document.getElementById('inputWords').value;
+            const fontSetting = document.getElementById('fontConfig').value;
+            
+            const lines = rawInput.split('\n');
+            const words = [];
+            
+            lines.forEach(line => {
+                let parsed = parseLine(line);
+                if (parsed && parsed.en) {
+                    words.push(parsed);
+                }
+            });
+
+            if (words.length === 0) {
+                alert("请输入单词数据！");
+                return;
+            }
+
+            const totalWords = words.length;
+            const totalPages = Math.ceil(totalWords / 7);
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+
+            // LaTeX 头部
+            const preamble = `\\documentclass[twoside]{ctexart}
+\\usepackage{tikz}
+\\usepackage[paper=a4paper, nofoot, nomarginpar, headsep=0.3cm, top=2cm, scale=0.90, headheight=15pt]{geometry}
+\\usepackage{pgffor}
+\\usepackage{indentfirst}
+\\setlength{\\parindent}{0em}
+
+\\usepackage{ifthen}
+\\usepackage{fancyhdr}
+\\pagestyle{fancy}
+\\fancyhf{}
+\\renewcommand{\\headrulewidth}{0pt}
+
+% 页眉
+\\fancyhead[RO,RE]{Date:\\quad ${dateStr}} 
+
+% 页码
+\\fancyfoot[C]{\\thepage/${totalPages}}
+
+\\usepackage{xcolor} 
+\\definecolor{custom_blue}{HTML}{4682B4} 
+
+\\usepackage{fontspec}
+${fontSetting} 
+\\setCJKmainfont{Microsoft YaHei} 
+\\setCJKmonofont{Microsoft YaHei} 
+
+\\begin{document}
+`;
+
+            let content = "";
+            let wordCount = 0;
+
+            const generateBlock = (word, trans) => {
+                return `
+${trans} % 翻译
+\\vspace{2pt} 
+
+\\begin{tikzpicture}
+\\foreach \\x in {0,3,6,9} { 
+  \\ifthenelse{\\x = 3} {
+    \\draw [dashed, red] (0mm,\\x mm) -- (\\textwidth,\\x mm); 
+  } {
+    \\draw [dashed, custom_blue] (0mm,\\x mm) -- (\\textwidth,\\x mm); 
+  }
+  \\ifthenelse{\\x = 6} {
+    \\node[anchor=base] at (1cm, 3mm + 0.2mm) {\\LARGE\\textbf{${word}}}; 
+  }
+}
+\\end{tikzpicture}
+\\vspace{1pt} 
+
+\\begin{tikzpicture}
+\\foreach \\x in {0,3,6,9} { 
+  \\ifthenelse{\\x = 3} {
+    \\draw [dashed, red] (0mm,\\x mm) -- (\\textwidth,\\x mm); 
+  } {
+    \\draw [dashed, custom_blue] (0mm,\\x mm) -- (\\textwidth,\\x mm); 
+  }
+  \\ifthenelse{\\x = 6} {
+    \\node[anchor=base] at (1cm, 3mm + 0.2mm) {\\LARGE\\textbf{${word}}}; 
+  }
+}
+\\end{tikzpicture}
+\\vspace{1pt} 
+`;
+            };
+
+            words.forEach((item) => {
+                content += generateBlock(item.en, item.cn);
+                wordCount++;
+                if (wordCount % 7 === 0) {
+                    content += "\\newpage\n";
+                }
+            });
+
+            content = content.replace(/\\newpage\n$/, ""); 
+            const latexEnd = "\n\\end{document}";
+            const fullLatex = preamble + content + latexEnd;
+            document.getElementById('outputTex').value = fullLatex;
+        }
+
+        function downloadFile() {
+            const content = document.getElementById('outputTex').value;
+            if (!content) {
+                alert("请先点击生成代码！");
+                return;
+            }
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+            const filename = `ENG_practice${dateStr}.tex`;
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const element = document.createElement('a');
+            element.href = URL.createObjectURL(blob);
+            element.download = filename;
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        // 初始化
+        window.onload = function() {
+            updateCount();
+            generateTex();
+        };
+    </script>
+</body>
+</html>
