@@ -15,13 +15,13 @@
 
 ## 📊 效果对比
 
-![Web版 vs LaTeX版效果对比](assets/demo.png)
+![Web版 vs LaTeX版效果对比](https://amro01.github.io/english-practice-sheet/assets/demo.png)
 
 ---
 
 ## 🌐 方法一：使用 Web 网页版 (推荐)
 
-👉 **[点击这里在线使用 (Live Demo)](https://你的用户名.github.io/仓库名/)**
+👉 **[点击这里在线使用 (Live Demo)](https://amro01.github.io/english-practice-sheet/)**
 
 1. 打开网页。
 2. 在左侧输入单词（格式灵活，支持 `单词 中文` 或 `单词:中文`）。
